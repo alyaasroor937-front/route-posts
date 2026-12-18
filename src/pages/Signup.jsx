@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../api/axios";
 
 function Signup() {
   const [formData, setFormData] = useState({
@@ -11,13 +13,27 @@ function Signup() {
     rePassword: "",
   });
 
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
   function handleChange(e) {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    console.log(formData);
+    setError("");
+    setLoading(true);
+
+    try {
+      await api.post("/users/signup", formData);
+      navigate("/login");
+    } catch (err) {
+      setError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -37,7 +53,11 @@ function Signup() {
       <input name="password" type="password" placeholder="Password" value={formData.password} onChange={handleChange} />
       <input name="rePassword" type="password" placeholder="Confirm Password" value={formData.rePassword} onChange={handleChange} />
 
-      <button type="submit">Sign up</button>
+      {error && <p style={{ color: "red" }}>{error}</p>}
+
+      <button type="submit" disabled={loading}>
+        {loading ? "Loading..." : "Sign up"}
+      </button>
     </form>
   );
 }
