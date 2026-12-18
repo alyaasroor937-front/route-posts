@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
 
-function PostCard({ post, showDetailsLink = true, onChanged }) {
+function PostCard({ post, showDetailsLink = true, onChanged, onDeleted }) {
   const [isEditing, setIsEditing] = useState(false);
   const [newBody, setNewBody] = useState(post.body);
   const [saving, setSaving] = useState(false);
@@ -25,6 +25,21 @@ function PostCard({ post, showDetailsLink = true, onChanged }) {
       alert(err.response?.data?.message || "Something went wrong");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm("Delete this post?")) return;
+
+    try {
+      await api.delete(`/posts/${post._id}`);
+      if (onDeleted) {
+        onDeleted();
+      } else {
+        onChanged();
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || "Something went wrong");
     }
   }
 
@@ -71,7 +86,12 @@ function PostCard({ post, showDetailsLink = true, onChanged }) {
       <div className="comment-actions">
         {showDetailsLink && <Link to={`/posts/${post._id}`}>View details</Link>}
         {isOwner && !isEditing && (
-          <button onClick={() => setIsEditing(true)}>Edit</button>
+          <>
+            <button onClick={() => setIsEditing(true)}>Edit</button>
+            <button className="delete-btn" onClick={handleDelete}>
+              Delete
+            </button>
+          </>
         )}
       </div>
     </div>
