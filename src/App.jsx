@@ -5,9 +5,12 @@ import Signup from "./pages/Signup";
 import PostDetails from "./pages/PostDetails";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
+import Navbar from "./components/Navbar";
 
 function App() {
-  return (
+ return (
+  <>
+    <Navbar />
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
@@ -16,7 +19,8 @@ function App() {
       <Route path="/profile" element={<Profile />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
-  );
+  </>
+);
 }
 
 export default App;
