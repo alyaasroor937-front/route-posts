@@ -87,3 +87,10 @@ nav button:hover {
   gap: 20px;
   margin-bottom: 10px;
 }
+.post-card textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px;
+  margin-bottom: 10px;
+  resize: vertical;
+}
