@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-function PostCard({ post }) {
+function PostCard({ post, showDetailsLink = true }) {
   return (
     <div className="post-card">
       <div className="post-header">
@@ -21,7 +21,7 @@ function PostCard({ post }) {
         <span>🔁 {post.sharesCount}</span>
       </div>
 
-      <Link to={`/posts/${post._id}`}>View details</Link>
+      {showDetailsLink && <Link to={`/posts/${post._id}`}>View details</Link>}
     </div>
   );
 }
