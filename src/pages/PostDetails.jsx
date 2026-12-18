@@ -48,6 +48,20 @@ function PostDetails() {
     }
   }
 
+  async function handleUpdateComment(commentId, content) {
+    const data = new FormData();
+    data.append("content", content);
+
+    try {
+      await api.put(`/posts/${postId}/comments/${commentId}`, data);
+      getComments();
+      return true;
+    } catch (err) {
+      alert(err.response?.data?.message || "Something went wrong");
+      return false;
+    }
+  }
+
   useEffect(() => {
     refresh();
   }, [postId]);
@@ -68,6 +82,7 @@ function PostDetails() {
             key={comment._id}
             comment={comment}
             onDelete={handleDeleteComment}
+            onUpdate={handleUpdateComment}
           />
         ))
       )}
