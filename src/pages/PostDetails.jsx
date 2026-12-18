@@ -3,17 +3,19 @@ import { useParams } from "react-router-dom";
 import api from "../api/axios";
 import PostCard from "../components/PostCard";
 import AddComment from "../components/AddComment";
+import CommentCard from "../components/CommentCard";
 
 function PostDetails() {
   const { postId } = useParams();
   const [post, setPost] = useState(null);
+  const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   async function getComments() {
     try {
       const res = await api.get(`/posts/${postId}/comments`);
-      console.log(res.data.data.comments);
+      setComments(res.data.data.comments);
     } catch (err) {
       console.log(err.response?.data || err.message);
     }
@@ -42,6 +44,14 @@ function PostDetails() {
     <div className="posts-container">
       <PostCard post={post} showDetailsLink={false} />
       <AddComment postId={postId} onCommentAdded={getComments} />
+
+      {comments.length === 0 ? (
+        <p>No comments yet</p>
+      ) : (
+        comments.map((comment) => (
+          <CommentCard key={comment._id} comment={comment} />
+        ))
+      )}
     </div>
   );
 }
