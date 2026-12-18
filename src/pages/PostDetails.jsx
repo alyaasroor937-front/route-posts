@@ -12,6 +12,17 @@ function PostDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  async function getPost() {
+    try {
+      const res = await api.get(`/posts/${postId}`);
+      setPost(res.data.data.post);
+    } catch (err) {
+      setError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function getComments() {
     try {
       const res = await api.get(`/posts/${postId}/comments`);
@@ -21,20 +32,24 @@ function PostDetails() {
     }
   }
 
-  useEffect(() => {
-    async function getPost() {
-      try {
-        const res = await api.get(`/posts/${postId}`);
-        setPost(res.data.data.post);
-      } catch (err) {
-        setError(err.response?.data?.message || "Something went wrong");
-      } finally {
-        setLoading(false);
-      }
-    }
-
+  function refresh() {
     getPost();
     getComments();
+  }
+
+  async function handleDeleteComment(commentId) {
+    if (!window.confirm("Delete this comment?")) return;
+
+    try {
+      await api.delete(`/posts/${postId}/comments/${commentId}`);
+      refresh();
+    } catch (err) {
+      alert(err.response?.data?.message || "Something went wrong");
+    }
+  }
+
+  useEffect(() => {
+    refresh();
   }, [postId]);
 
   if (loading) return <h2>Loading...</h2>;
@@ -43,13 +58,17 @@ function PostDetails() {
   return (
     <div className="posts-container">
       <PostCard post={post} showDetailsLink={false} />
-      <AddComment postId={postId} onCommentAdded={getComments} />
+      <AddComment postId={postId} onCommentAdded={refresh} />
 
       {comments.length === 0 ? (
         <p>No comments yet</p>
       ) : (
         comments.map((comment) => (
-          <CommentCard key={comment._id} comment={comment} />
+          <CommentCard
+            key={comment._id}
+            comment={comment}
+            onDelete={handleDeleteComment}
+          />
         ))
       )}
     </div>

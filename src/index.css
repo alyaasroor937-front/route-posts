@@ -106,3 +106,8 @@ nav button:hover {
 .comment-content h4 {
   margin: 0;
 }
+.delete-btn {
+  margin-top: 5px;
+  color: red;
+  cursor: pointer;
+}
