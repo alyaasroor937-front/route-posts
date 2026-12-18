@@ -30,7 +30,7 @@ function Home() {
     <div className="posts-container">
       <AddPost onPostCreated={getPosts} />
       {posts.map((post) => (
-        <PostCard key={post._id} post={post} />
+        <PostCard key={post._id} post={post} onChanged={getPosts} />
       ))}
     </div>
   );

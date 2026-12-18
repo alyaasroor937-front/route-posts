@@ -1,6 +1,38 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import api from "../api/axios";
 
-function PostCard({ post, showDetailsLink = true }) {
+function PostCard({ post, showDetailsLink = true, onChanged }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [newBody, setNewBody] = useState(post.body);
+  const [saving, setSaving] = useState(false);
+
+  const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+  const isOwner = currentUser?._id === post.user._id;
+
+  async function handleSave() {
+    if (!newBody.trim()) return;
+
+    const data = new FormData();
+    data.append("body", newBody);
+
+    setSaving(true);
+    try {
+      await api.put(`/posts/${post._id}`, data);
+      setIsEditing(false);
+      onChanged();
+    } catch (err) {
+      alert(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function handleCancel() {
+    setNewBody(post.body);
+    setIsEditing(false);
+  }
+
   return (
     <div className="post-card">
       <div className="post-header">
@@ -11,7 +43,22 @@ function PostCard({ post, showDetailsLink = true }) {
         </div>
       </div>
 
-      <p className="post-body">{post.body}</p>
+      {isEditing ? (
+        <>
+          <textarea
+            value={newBody}
+            onChange={(e) => setNewBody(e.target.value)}
+          />
+          <div className="comment-actions">
+            <button onClick={handleSave} disabled={saving}>
+              {saving ? "Saving..." : "Save"}
+            </button>
+            <button onClick={handleCancel}>Cancel</button>
+          </div>
+        </>
+      ) : (
+        <p className="post-body">{post.body}</p>
+      )}
 
       {post.image && <img className="post-image" src={post.image} alt="post" />}
 
@@ -21,7 +68,12 @@ function PostCard({ post, showDetailsLink = true }) {
         <span>🔁 {post.sharesCount}</span>
       </div>
 
-      {showDetailsLink && <Link to={`/posts/${post._id}`}>View details</Link>}
+      <div className="comment-actions">
+        {showDetailsLink && <Link to={`/posts/${post._id}`}>View details</Link>}
+        {isOwner && !isEditing && (
+          <button onClick={() => setIsEditing(true)}>Edit</button>
+        )}
+      </div>
     </div>
   );
 }

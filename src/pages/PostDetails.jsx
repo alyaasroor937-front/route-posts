@@ -71,7 +71,7 @@ function PostDetails() {
 
   return (
     <div className="posts-container">
-      <PostCard post={post} showDetailsLink={false} />
+      <PostCard post={post} showDetailsLink={false} onChanged={getPost} />
       <AddComment postId={postId} onCommentAdded={refresh} />
 
       {comments.length === 0 ? (
